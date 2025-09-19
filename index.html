@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stack Visualization using Arrays</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+        }
+        
+        .stack-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px 0;
+        }
+        
+        .stack {
+            width: 200px;
+            border: 3px solid #3498db;
+            border-bottom: 5px solid #3498db;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stack-item {
+            width: 90%;
+            height: 50px;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stack-item.new {
+            animation: highlight 1s ease;
+        }
+        
+        @keyframes highlight {
+            0% { background: linear-gradient(to right, #e74c3c, #c0392b); transform: scale(1.1); }
+            100% { background: linear-gradient(to right, #3498db, #2980b9); transform: scale(1); }
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        input {
+            padding: 12px 15px;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+            font-size: 1rem;
+            width: 150px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        #pop-btn {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+        }
+        
+        #peek-btn {
+            background: linear-gradient(to right, #f39c12, #e67e22);
+        }
+        
+        .array-representation {
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .array-title {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .array-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .array-element {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+            color: white;
+            font-weight: bold;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .array-element.index {
+            background: #34495e;
+            color: white;
+        }
+        
+        .array-element.empty {
+            background: #ecf0f1;
+            color: #7f8c8d;
+            border: 2px dashed #bdc3c7;
+        }
+        
+        .info-panel {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .info-title {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .info-content {
+            line-height: 1.6;
+        }
+        
+        .operation-status {
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .success {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+        }
+        
+        .error {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #c0392b;
+        }
+        
+        .info {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: #2980b9;
+        }
+        
+        .stack-pointer {
+            margin-top: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        @media (max-width: 600px) {
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            input, button {
+                width: 100%;
+                max-width: 250px;
+            }
+            
+            .stack {
+                width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Stack Visualization using Arrays</h1>
+    <p class="subtitle">Visualize how stack operations work with array implementation</p>
+    
+    <div class="container">
+        <div class="stack-container">
+            <div class="stack" id="stack">
+                <!-- Stack items will be added here dynamically -->
+                <div class="stack-item empty">Empty</div>
+            </div>
+            <div class="stack-pointer" id="stack-pointer">Top: -1</div>
+        </div>
+        
+        <div class="operation-status" id="status"></div>
+        
+        <div class="controls">
+            <input type="text" id="value-input" placeholder="Enter a value" maxlength="10">
+            <button id="push-btn">Push</button>
+            <button id="pop-btn">Pop</button>
+            <button id="peek-btn">Peek</button>
+            <button id="clear-btn">Clear Stack</button>
+        </div>
+        
+        <div class="array-representation">
+            <div class="array-title">Array Representation</div>
+            <div class="array-container" id="array-container">
+                <!-- Array elements will be added here dynamically -->
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-title">About Stack Data Structure</div>
+            <div class="info-content">
+                <p>A stack is a linear data structure that follows the <strong>LIFO (Last In, First Out)</strong> principle. The last element added to the stack will be the first one to be removed.</p>
+                <p><strong>Basic Operations:</strong></p>
+                <ul>
+                    <li><strong>Push:</strong> Add an element to the top of the stack</li>
+                    <li><strong>Pop:</strong> Remove the top element from the stack</li>
+                    <li><strong>Peek:</strong> View the top element without removing it</li>
+                </ul>
+                <p>In this visualization, the stack is implemented using an array. The "top" pointer keeps track of the top element in the stack.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const stack = [];
+            const MAX_SIZE = 10;
+            let top = -1;
+            
+            const stackElement = document.getElementById('stack');
+            const arrayContainer = document.getElementById('array-container');
+            const valueInput = document.getElementById('value-input');
+            const pushBtn = document.getElementById('push-btn');
+            const popBtn = document.getElementById('pop-btn');
+            const peekBtn = document.getElementById('peek-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const statusElement = document.getElementById('status');
+            const stackPointer = document.getElementById('stack-pointer');
+            
+            // Initialize array representation
+            function initializeArray() {
+                arrayContainer.innerHTML = '';
+                for (let i = 0; i < MAX_SIZE; i++) {
+                    const indexElement = document.createElement('div');
+                    indexElement.classList.add('array-element', 'index');
+                    indexElement.textContent = i;
+                    arrayContainer.appendChild(indexElement);
+                    
+                    const valueElement = document.createElement('div');
+                    valueElement.classList.add('array-element', 'empty');
+                    valueElement.textContent = '';
+                    valueElement.id = array-${i};
+                    arrayContainer.appendChild(valueElement);
+                }
+            }
+            
+            // Update stack visualization
+            function updateStackVisualization() {
+                stackElement.innerHTML = '';
+                stackPointer.textContent = Top: ${top};
+                
+                if (stack.length === 0) {
+                    const emptyElement = document.createElement('div');
+                    emptyElement.classList.add('stack-item', 'empty');
+                    emptyElement.textContent = 'Empty';
+                    stackElement.appendChild(emptyElement);
+                } else {
+                    for (let i = stack.length - 1; i >= 0; i--) {
+                        const itemElement = document.createElement('div');
+                        itemElement.classList.add('stack-item');
+                        if (i === top) itemElement.classList.add('new');
+                        itemElement.textContent = stack[i];
+                        stackElement.appendChild(itemElement);
+                    }
+                }
+            }
+            
+            // Update array representation
+            function updateArrayRepresentation() {
+                for (let i = 0; i < MAX_SIZE; i++) {
+                    const element = document.getElementById(array-${i});
+                    if (i < stack.length) {
+                        element.textContent = stack[i];
+                        element.classList.remove('empty');
+                    } else {
+                        element.textContent = '';
+                        element.classList.add('empty');
+                    }
+                }
+            }
+            
+            // Show status message
+            function showStatus(message, type) {
+                statusElement.textContent = message;
+                statusElement.className = 'operation-status ' + type;
+                setTimeout(() => {
+                    statusElement.textContent = '';
+                    statusElement.className = 'operation-status';
+                }, 3000);
+            }
+            
+            // Push operation
+            function pushValue() {
+                const value = valueInput.value.trim();
+                if (!value) {
+                    showStatus('Please enter a value to push', 'error');
+                    return;
+                }
+                
+                if (stack.length >= MAX_SIZE) {
+                    showStatus(Stack overflow! Maximum size is ${MAX_SIZE}, 'error');
+                    return;
+                }
+                
+                stack.push(value);
+                top++;
+                updateStackVisualization();
+                updateArrayRepresentation();
+                showStatus(Pushed "${value}" to the stack, 'success');
+                valueInput.value = '';
+                valueInput.focus();
+            }
+            
+            // Pop operation
+            function popValue() {
+                if (stack.length === 0) {
+                    showStatus('Stack underflow! Stack is empty', 'error');
+                    return;
+                }
+                
+                const value = stack.pop();
+                top--;
+                updateStackVisualization();
+                updateArrayRepresentation();
+                showStatus(Popped "${value}" from the stack, 'success');
+            }
+            
+            // Peek operation
+            function peekValue() {
+                if (stack.length === 0) {
+                    showStatus('Stack is empty', 'error');
+                    return;
+                }
+                
+                showStatus(Top element is "${stack[top]}", 'info');
+            }
+            
+            // Clear stack
+            function clearStack() {
+                if (stack.length === 0) {
+                    showStatus('Stack is already empty', 'info');
+                    return;
+                }
+                
+                stack.length = 0;
+                top = -1;
+                updateStackVisualization();
+                updateArrayRepresentation();
+                showStatus('Stack cleared', 'success');
+            }
+            
+            // Event listeners
+            pushBtn.addEventListener('click', pushValue);
+            popBtn.addEventListener('click', popValue);
+            peekBtn.addEventListener('click', peekValue);
+            clearBtn.addEventListener('click', clearStack);
+            
+            valueInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    pushValue();
+                }
+            });
+            
+            // Initialize the visualization
+            initializeArray();
+            updateStackVisualization();
+        });
+    </script>
+</body>
+</html>
